@@ -4,6 +4,10 @@ const galleryLink=id=>new URL('?gallery='+id,new URL('./',location.href)).href;
 let token='';try{token=sessionStorage.getItem('fs-studio-session')||'';}catch{}
 function rememberToken(value){token=value;try{if(value)sessionStorage.setItem('fs-studio-session',value);else sessionStorage.removeItem('fs-studio-session');}catch{}}
 const app=document.querySelector('#app');
+// A studio restored from browser history must not revive private results or an old session.
+const studioRoute=()=>new URLSearchParams(location.search).has('studio')||location.pathname==='/manage';
+addEventListener('pagehide',()=>{if(studioRoute()){app.replaceChildren();token='';}});
+addEventListener('pageshow',event=>{if(event.persisted&&studioRoute())location.reload();});
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;let timer;let working=false;
 function message(text){clearTimeout(timer);document.querySelector('#message').textContent=text;timer=setTimeout(()=>document.querySelector('#message').textContent='',9000);}
